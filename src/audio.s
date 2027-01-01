@@ -10,4 +10,9 @@ FUNC play_sfx
     mov [rip + sfx_request], dil
     ret
 
+FUNC audio_open
+FUNC audio_frame
+FUNC audio_close
+    ret
+
 .section .note.GNU-stack, "", @progbits
