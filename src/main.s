@@ -39,6 +39,7 @@ event:        .skip 64
 frame_ticks:  .skip 8
 VAR next_tick, 8
 VAR fullscreen, 4
+VAR input_hook, 8                   # optional int hook(int buttons), e.g. a bot
 VAR running, 4
 
 .text
@@ -102,7 +103,12 @@ FUNC main
     call handle_events
     call read_buttons
     mov edi, eax
-    call game_frame
+    mov rax, [rip + input_hook]
+    test rax, rax
+    jz 1f
+    call rax
+    mov edi, eax
+1:  call game_frame
     call audio_frame
     call render_frame
     call present
