@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from asm_coverage import LIBRARY, Coverage
+from helpers import Engine
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -17,6 +18,13 @@ _coverage = Coverage(_library) if _threshold else None
 @pytest.fixture(scope="session")
 def lib():
     return _library
+
+
+@pytest.fixture
+def engine(lib):
+    engine = Engine(lib)
+    engine.new_game()
+    return engine
 
 
 def pytest_sessionfinish(session):
