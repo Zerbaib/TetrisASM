@@ -5,7 +5,7 @@ SDL     := $(shell pkg-config --libs sdl2)
 SRCS    := $(wildcard src/*.s)
 OBJS    := $(SRCS:src/%.s=build/%.o)
 
-.PHONY: all run test coverage clean
+.PHONY: all run bot test coverage coverage-asm coverage-bot clean
 
 all: build/tetris
 
@@ -32,11 +32,22 @@ build/%.o: src/%.s src/constants.inc
 run: build/tetris
 	./build/tetris
 
+# Watch the bot play. Example: make bot ARGS="--level 9"
+bot: build/libtetris.so .venv
+	.venv/bin/python -m bot $(ARGS)
+
 test: build/tetris build/libtetris.so .venv
 	.venv/bin/python -m pytest -q tests
 
-coverage: build/tetris build/libtetris.so build/libtrace.so .venv
+coverage: coverage-asm coverage-bot
+
+coverage-asm: build/tetris build/libtetris.so build/libtrace.so .venv
 	ASM_COVERAGE=95 .venv/bin/python -m pytest -q tests
+
+# Compiled code is invisible to coverage.py, so this run interprets the planner.
+coverage-bot: build/libtetris.so .venv
+	NUMBA_DISABLE_JIT=1 .venv/bin/python -m pytest -q tests/test_bot.py \
+		--cov=bot --cov-report=term-missing --cov-fail-under=95
 
 clean:
 	rm -rf build

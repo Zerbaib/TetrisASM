@@ -71,6 +71,24 @@ def test_score_shows_seven_digits(board):
     assert changed and min(changed) >= 191 and max(changed) < 199
 
 
+def test_long_games_fit_the_panels(board):
+    board.lines = bytes([0x99, 99])
+    board.level_number = 200
+    pixels = board.pixels()
+    assert set(region(pixels, 181, 20, 2, 16)) == {0xFF38B4CC}
+    assert INK in region(pixels, 200, 180, 8, 8)
+    wide = region(pixels, 92, 24, 88, 8)
+    board.lines = bytes([0x99, 9])
+    assert region(board.pixels(), 92, 24, 88, 8) != wide
+
+
+def test_scores_past_ten_million_show_every_digit(board):
+    board.score = bcd(23456789, 4)
+    pixels = board.pixels()
+    assert INK in region(pixels, 187, 62, 5, 8)
+    assert set(region(pixels, 251, 20, 2, 56)) == {0xFF38B4CC}
+
+
 def test_seed_is_shown_when_active(board):
     plain = region(board.pixels(), 8, 44, 76, 32)
     board.seed_input = bytes.fromhex("ABCDEF")

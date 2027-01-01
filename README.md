@@ -43,10 +43,27 @@ digits to get the same pieces. `0000xx` and `0001xx` mean random.
 Left out: B-type, two-player mode, the demo, high score names and the ending
 rocket. The top score is kept until the program exits, as on the NES.
 
+## Bot
+
+`make bot` opens the game and lets a Python bot play one game after another,
+aiming for the highest score. Options go through `ARGS`:
+
+```sh
+make bot ARGS="--level 18 --seed 5EED42"
+```
+
+Enter pauses, `Esc` quits, and each finished game prints its score. The bot only
+presses buttons, at most every other frame, and only knows what is on screen:
+the field, the current piece and the next one. It looks three pieces ahead,
+stacks for tetrises first, then switches to survival shortly before the level 39
+super killscreen. The planner is compiled with Numba, so the first start takes
+a few seconds more. The evaluation weights were tuned with the cross-entropy
+method on simulated games.
+
 ## Tests
 
-`make test` runs the suite and `make coverage` also fails below 95 % instruction
-coverage of the assembly. Both need [`uv`](https://docs.astral.sh/uv/), which
+`make test` runs the suite and `make coverage` also fails below 95 % coverage of
+either the assembly instructions or the bot. Both need [`uv`](https://docs.astral.sh/uv/), which
 creates a local `.venv`.
 
 ## References

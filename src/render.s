@@ -343,9 +343,21 @@ screen_play:
     call draw_wall
 
     BOX 88, 16, 96, 24
+    movzx eax, byte ptr [rip + lines + 1]
+    call to_bcd
+    shl edx, 8
+    mov dl, [rip + lines]
+    mov ebx, edx
+    cmp ebx, 0x1000
+    jae 1f
     TEXT 100, 24, str_lines, WHITE
-    movzx edx, word ptr [rip + lines]
+    mov edx, ebx
     HEX 148, 24, 3, WHITE
+    jmp 2f
+1:  TEXT 92, 24, str_lines, WHITE
+    mov edx, ebx
+    HEX 140, 24, 5, WHITE
+2:
 
     BOX 92, 44, 88, 168
     xor ebx, ebx                    # cell index
@@ -376,10 +388,12 @@ screen_play:
     BOX 184, 16, 70, 64
     TEXT 191, 24, str_top, WHITE
     mov edx, [rip + top_score]
-    HEX 191, 34, 7, WHITE
+    mov esi, 34
+    call draw_score
     TEXT 191, 52, str_score, WHITE
     mov edx, [rip + score]
-    HEX 191, 62, 7, WHITE
+    mov esi, 62
+    call draw_score
 
     BOX 184, 96, 48, 48
     TEXT 192, 103, str_next, WHITE
@@ -401,7 +415,15 @@ screen_play:
     TEXT 192, 168, str_level, WHITE
     movzx eax, byte ptr [rip + level_number]
     call to_bcd
-    HEX 204, 180, 2, WHITE
+    mov edi, 204
+    mov ecx, 2
+    cmp edx, 0x100
+    jb 1f
+    mov edi, 200
+    inc ecx
+1:  mov esi, 180
+    mov r8d, WHITE
+    call draw_hex
 
     BOX 8, 44, 76, 32
     call seed_enabled
@@ -435,6 +457,18 @@ screen_play:
     pop rbp
     pop rbx
     ret
+
+# draw_score(edx BCD, esi y): seven digits like the CTWC cartridge, or eight
+# from ten million on.
+draw_score:
+    mov edi, 191
+    mov ecx, 7
+    cmp edx, 0x10000000
+    jb 1f
+    mov edi, 187
+    inc ecx
+1:  mov r8d, WHITE
+    jmp draw_hex
 
 # As on the NES, pausing hides the whole board.
 screen_paused:
@@ -552,7 +586,7 @@ screen_menu:
     TEXT 20, 202, str_menu3, SILVER
     TEXT 20, 213, str_top, WHITE
     mov edx, [rip + top_score]
-    HEX 52, 213, 7, WHITE
+    HEX 52, 213, 8, WHITE
     pop r12
     pop rbp
     pop rbx
@@ -573,13 +607,20 @@ load_seed:
     shr edx, 8
     ret
 
-# eax = 0-99 -> edx = packed BCD
+# eax = 0-255 -> edx = packed BCD
 to_bcd:
+    xor edx, edx
+    mov ecx, 100
+    div ecx
+    mov r8d, eax
+    shl r8d, 8
+    mov eax, edx
     xor edx, edx
     mov ecx, 10
     div ecx
     shl eax, 4
     or edx, eax
+    or edx, r8d
     ret
 
 .section .rodata

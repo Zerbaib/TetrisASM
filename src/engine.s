@@ -516,7 +516,10 @@ FUNC add_points
     call .Lbcd_fix
     mov [rdi + 2], al
     # The NES clamps to 999999 here. The CTWC cartridge carries on instead.
-    adc byte ptr [rdi + 3], 0
+    mov al, [rdi + 3]
+    adc al, 0
+    call .Lbcd_fix
+    mov [rdi + 3], al
     dec esi
     jnz .Lpoints_loop
     ret
