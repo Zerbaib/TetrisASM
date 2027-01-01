@@ -27,6 +27,13 @@ def engine(lib):
     return engine
 
 
+@pytest.fixture
+def game(lib):
+    engine = Engine(lib)
+    lib.game_reset()
+    return engine
+
+
 def pytest_sessionfinish(session):
     if _coverage and session.exitstatus == 0:
         total, _ = _coverage.report()

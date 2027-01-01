@@ -84,6 +84,15 @@ class Engine:
                 return count
         raise AssertionError(f"state {state} not reached")
 
+    def press(self, buttons, held=0):
+        """One fresh press through the full game loop, then release."""
+        self.lib.game_frame(held)
+        self.lib.game_frame(held | buttons)
+
+    def pixels(self):
+        self.lib.render_frame()
+        return (ctypes.c_uint32 * (256 * 240)).in_dll(self.lib, "framebuffer")
+
     @property
     def points(self):
         return int(self.score[::-1].hex())
@@ -91,3 +100,6 @@ class Engine:
     @property
     def line_count(self):
         return self.lines[1] * 100 + int(f"{self.lines[0]:x}")
+
+
+TITLE, MENU, PLAY, PAUSED = range(4)
