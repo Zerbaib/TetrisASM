@@ -336,6 +336,14 @@ def test_score_goes_past_the_maxout(engine):
     assert engine.points == 999000 + 1200 * 29
 
 
+def test_score_rolls_over_in_decimal_past_ten_million(engine):
+    engine.score = bcd(9990000, 4)
+    engine.level_number = 99
+    engine.completed_lines = 4
+    engine.lib.add_points()
+    assert engine.score == bcd(10110000, 4)
+
+
 def test_piece_statistics_carry_in_decimal(engine):
     engine.piece_stats = bytes(14)
     for _ in range(123):
